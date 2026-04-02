@@ -1,0 +1,86 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+header {
+  margin-bottom: 1rem;
+}
+.token-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 28rem;
+  margin-top: 0.5rem;
+}
+.token-row input {
+  padding: 0.35rem 0.5rem;
+}
+.panel {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.panel h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+#formRoot {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.field input {
+  padding: 0.35rem 0.5rem;
+}
+button {
+  margin-right: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+button.primary {
+  background: #0071e3;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+}
+pre {
+  background: #f0f0f2;
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow: auto;
+  max-height: 12rem;
+  font-size: 0.85rem;
+}
+#logBox {
+  max-height: 20rem;
+}
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.shots img {
+  max-width: 320px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #eee;
+}
+.shots figcaption {
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}

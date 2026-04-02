@@ -1,0 +1,1391 @@
+{
+  "info": {
+    "_postman_id": "1d07190c-bfed-461f-8589-28fae5af1a62",
+    "name": "QUICK_VIS_API_CHECK V2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28644588",
+    "_collection_link": "https://go.postman.co/collection/28644588-1d07190c-bfed-461f-8589-28fae5af1a62?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "B2C_Balance_Cleanup",
+      "item": [
+        {
+          "name": "INITIAL_Game_Launch_TEST",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Game URL Exist and on String Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.game_url).to.be.eql(\"string\");",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"game_code\": \"{{game_code}}\",\r\n  \"website_address\": \"string\",\r\n  \"ip_address\": \"{{ipAddress}}\",\r\n  \"acct_type\": 1,\r\n  \"platform\": \"string\",\r\n   \"game_type\": \"string\",\r\n  \"customerId\": {{customerId}},\r\n  \"token\": \"{{token}}\",\r\n  \"room_code\": \"string\",\r\n  \"language\": \"{{language}}\",\r\n    \"is_b2b\": \"false\",\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GameLogin",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GameLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.Get_Balance_Initial_Checking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not Empty Balance and Number Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.balance).to.be.eql(\"number\");",
+                  "});",
+                  "",
+                  "if (jsonData.balance === 0 || jsonData.balance === 0.00){",
+                  "    // postman.setNextRequest(\"VIS_B2C_INTEGRATION_CHECKING.Test_B2C.1.Game_Launch\");",
+                  "    postman.setNextRequest(\"1.Game_Launch\");",
+                  "}else if (jsonData.balance === 'undefined') {",
+                  "    console.log(\"Get Balance Error!\");",
+                  "    postman.setNextRequest(\"1.Game_Launch\");",
+                  "}else {",
+                  "    pm.environment.set(\"initialBalance\", jsonData.balance);",
+                  "    postman.setNextRequest(\"2.Reset Balance\");",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GetBalance",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GetBalance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.Reset Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Successful POST request\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 0\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"0\");",
+                  "});",
+                  "",
+                  "// postman.setNextRequest(\"1.Get_Balance_Initial_Checking\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var ref = Math.random().toString(36).slice(2); //nice trick",
+                  "pm.environment.set(\"referenceDeduct\",ref);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{initialBalance}}\",\r\n  \"fund_type\": 2,\r\n  \"ref_no\": \"{{referenceDeduct}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Test_B2C",
+      "item": [
+        {
+          "name": "1.Game_Launch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Game URL Exist and on String Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.game_url).to.be.eql(\"string\");",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"game_code\": \"{{game_code}}\",\r\n  \"website_address\": \"string\",\r\n  \"ip_address\": \"{{ipAddress}}\",\r\n  \"acct_type\": 1,\r\n  \"platform\": \"string\",\r\n  \"game_type\": \"string\",\r\n  \"customerId\": {{customerId}},\r\n  \"token\": \"{{token}}\",\r\n  \"room_code\": \"string\",\r\n  \"language\": \"{{language}}\",\r\n  \"is_b2b\": \"false\",\r\n  \"gameAcctType\": 0\r\n\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GameLogin",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GameLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.Get_Balance_Initial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "pm.environment.set(\"initialBalance\", jsonData.balance);",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not Empty Balance and Number Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.balance).to.be.eql(\"number\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GetBalance",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GetBalance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.Fund_transfer_Add",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "let basicMode = pm.environment.get(\"basicMode\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 0\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"0\");",
+                  "});",
+                  "",
+                  "",
+                  "// Basic Mode Configuration --- ",
+                  "",
+                  "if (basicMode == \"ON\" ) { ",
+                  "    ",
+                  "    postman.setNextRequest(\"5.Get_Balance_Add\"); ",
+                  "    ",
+                  "    }"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "",
+                  "var ref = Math.random().toString(36).slice(2); //nice trick",
+                  "pm.environment.set(\"referenceAdd\",ref);",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{testAddAmount}}\",\r\n  \"fund_type\": 1,\r\n  \"ref_no\": \"{{referenceAdd}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.Check_Duplicate_Ref_Num_Add",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 500\", function () {",
+                  "    pm.expect(jsonData.status).to.be.oneOf([\"404\", \"520\"]) ",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Error Description: transaction_already_exists\", function () {",
+                  "    pm.expect(jsonData.error_desc).to.be.oneOf([\"vis.transaction_already_exists\", \"vis.request_restricted\"]) ",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{testAddAmount}}\",\r\n  \"fund_type\": 1,\r\n  \"ref_no\": \"{{referenceAdd}}\",\r\n  \"acct_type\": 1\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.Get_Balance_Add",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let testAddAmount = pm.environment.get(\"testAddAmount\"); ",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not Empty Balance and Number Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.balance).to.be.eql(\"number\");",
+                  "});",
+                  "",
+                  "",
+                  "pm.test(\"Validate Added Amount\", function () {",
+                  "    pm.expect(jsonData.game_url !== null).to.be.eql(true);",
+                  "    pm.expect(jsonData.balance).to.be.eql(Number(testAddAmount));  // 轉為數字",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GetBalance",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GetBalance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.Check_Transaction_Status_Add",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 0\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"0\");",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); \r",
+                  "\r",
+                  "if (basicMode == \"ON\" ) {\r",
+                  "\r",
+                  "postman.setNextRequest();\r",
+                  "\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"ref_no\": \"{{referenceAdd}}\",\r\n   \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/CheckTransactionStatus",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "CheckTransactionStatus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7.Fund_transfer_Deduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 0\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"0\");",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "var ref = Math.random().toString(36).slice(2); //nice trick",
+                  "pm.environment.set(\"referenceDeduct\",ref);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{testDeductAmount}}\",\r\n  \"fund_type\": 2,\r\n  \"ref_no\": \"{{referenceDeduct}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8.Get_Balance_Deduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "let testFinalAmount = pm.environment.get(\"testFinalAmount\"); ",
+                  "",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not Empty Balance and Number Type\", function () {",
+                  "    pm.expect(jsonData.balance !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.balance).to.be.eql(\"number\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Added Amount\", function () {",
+                  "    pm.expect(jsonData.balance).to.be.eql(testFinalAmount);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let testAddAmount = pm.environment.get(\"testAddAmount\");",
+                  "let testDeductAmount =  pm.environment.get(\"testDeductAmount\");",
+                  "pm.environment.set(\"testFinalAmount\", parseFloat((testAddAmount - testDeductAmount).toFixed(2)));",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GetBalance",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GetBalance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9.Check_Transaction_Status_Deduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "let basicMode = pm.environment.get(\"basicMode\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 0\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"0\");",
+                  "});",
+                  "",
+                  "// Basic Mode Configuration --- ",
+                  "",
+                  "if (basicMode == \"ON\" ) { ",
+                  "    ",
+                  "    postman.setNextRequest(\"\"); ",
+                  "    ",
+                  "    }",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "\r",
+                  "var ref = Math.random().toString(36).slice(2); //nice trick\r",
+                  "pm.environment.set(\"referenceAdd\",ref);\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"ref_no\": \"{{referenceDeduct}}\",\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/CheckTransactionStatus",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "CheckTransactionStatus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10.Check_Duplicate_Ref_Num_Deduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 500\", function () {",
+                  "    pm.expect(jsonData.status).to.be.oneOf([\"404\", \"520\"]) ",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Error Description: transaction_already_exists\", function () {",
+                  "    pm.expect(jsonData.error_desc).to.be.oneOf([\"vis.transaction_already_exists\", \"vis.request_restricted\"]) ",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); \r",
+                  "\r",
+                  "if (basicMode == \"ON\" ) {\r",
+                  "\r",
+                  "postman.setNextRequest(\"\");\r",
+                  "\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{testDeductAmount}}\",\r\n  \"fund_type\": 2,\r\n  \"ref_no\": \"{{referenceDeduct}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11.Fund_transfer_Negative_Deduct",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 500\", function () {",
+                  "    pm.expect(jsonData.status).to.be.eql(\"401\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Error Description: vis.insuficient_balance\", function () {",
+                  "    pm.expect(jsonData.error_desc).to.be.eql(\"vis.insuficient_balance\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); ",
+                  "",
+                  "if (basicMode != \"ON\" ) {",
+                  "",
+                  "    var ref = Math.random().toString(36).slice(2); //nice trick",
+                  "    pm.environment.set(\"referenceNegativeDeduct\", ref);",
+                  "",
+                  "    let add = Number(pm.environment.get(\"testAddAmount\"));",
+                  "    let ded = Number(pm.environment.get(\"testDeductAmount\"));",
+                  "    let testNegativeDeductAmount = parseFloat((add + ded).toFixed(2));",
+                  "    pm.environment.set(\"testNegativeDeductAmount\", String(testNegativeDeductAmount));",
+                  "",
+                  "} else {",
+                  "",
+                  "    postman.setNextRequest(\"\");",
+                  "",
+                  "}",
+                  "",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"amount\": \"{{testNegativeDeductAmount}}\",\r\n  \"fund_type\": 2,\r\n  \"ref_no\": \"{{referenceNegativeDeduct}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/FundTransfer",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "FundTransfer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12.Get_Balance_No_Change",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let testFinalAmount = pm.environment.get(\"testFinalAmount\"); ",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not Empty Balance and Number Type\", function () {",
+                  "    pm.expect(jsonData.balance !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.balance).to.be.eql(\"number\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Not changed Balance\", function () {",
+                  "    pm.expect(jsonData.balance).to.be.eql(testFinalAmount);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); \r",
+                  "\r",
+                  "if (basicMode == \"ON\" ) {\r",
+                  "\r",
+                  "    postman.setNextRequest(\"\");\r",
+                  "\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"acct_type\": 1,\r\n  \"gameAcctType\": 0\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GetBalance",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GetBalance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13.Check_Wrong_Transaction_Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status 402 or 403\", function () {",
+                  "    pm.expect(jsonData.status).to.be.oneOf([\"402\", \"403\", \"507\"]) ",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Error Description: transaction_not_created or vis.transaction_failed\", function () {",
+                  "    pm.expect(jsonData.error_desc).to.be.oneOf([\"vis.transaction_not_created\", \"vis.transaction_failed\", \"vis.network_timeout\"]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); ",
+                  "",
+                  "if (basicMode != \"ON\" ) {",
+                  "",
+                  "    let randomTrans = `test${_.random(9)}${_.random(999)}`",
+                  "    pm.environment.set(\"randomTrans\", randomTrans);",
+                  "",
+                  "} else {",
+                  "",
+                  "    postman.setNextRequest(\"\");",
+                  "    ",
+                  "}",
+                  "",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"ref_no\": \"{{randomTrans}}\"\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/CheckTransactionStatus",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "CheckTransactionStatus"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14.Game_Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "let gameLogOutSupported = pm.environment.get(\"gameLogOutSupported\"); ",
+                  "",
+                  "if ( gameLogOutSupported == \"ON\"){",
+                  "",
+                  "    pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Validate Status 402 or 403\", function () {",
+                  "        pm.expect(jsonData.status).to.be.not.oneOf([\"402\", \"403\", \"507\"]) ",
+                  "    });",
+                  "",
+                  "    pm.test(\"Validate Error Description: transaction_not_created or vis.transaction_failed\", function () {",
+                  "        pm.expect(jsonData.error_desc).to.be.not.oneOf([\"vis.transaction_not_created\", \"vis.transaction_failed\", \"vis.network_timeout\"]);",
+                  "    });",
+                  "",
+                  "} else {",
+                  "",
+                  "    pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "        pm.response.to.have.status(200);",
+                  "    });",
+                  "",
+                  "    pm.test(\"Validate Status 501\", function () {",
+                  "        pm.expect(jsonData.status).to.be.oneOf([\"501\"]) ",
+                  "    });",
+                  "",
+                  "    pm.test(\"Validate Error Description: vis.product_not_supported\", function () {",
+                  "        pm.expect(jsonData.error_desc).to.be.oneOf([\"vis.product_not_supported\"]);",
+                  "    });",
+                  "",
+                  "",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "let basicMode = pm.environment.get(\"basicMode\"); ",
+                  "",
+                  "if (basicMode != \"ON\" ) {",
+                  "",
+                  "    let randomTrans = `test${_.random(9)}${_.random(999)}`",
+                  "    pm.environment.set(\"randomTrans\", randomTrans);",
+                  "",
+                  "} else {",
+                  "",
+                  "    postman.setNextRequest(\"\");",
+                  "    ",
+                  "}",
+                  "",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"{{username}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"customerId\": {{customerId}},\r\n  \"merchant_code\": \"{{merchant}}\"\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GameLogout",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GameLogout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15.Game_Launch string",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Game URL Exist and on String Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.game_url).to.be.eql(\"string\");",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"game_code\": \"{{game_code}}\",\r\n  \"website_address\": \"string\",\r\n  \"ip_address\": \"{{ipAddress}}\",\r\n  \"acct_type\": 1,\r\n  \"platform\": \"string\",\r\n  \"game_type\": \"string\",\r\n  \"customerId\": {{customerId}},\r\n  \"token\": \"{{token}}\",\r\n  \"room_code\": \"string\",\r\n  \"language\": \"sting\",\r\n  \"is_b2b\": \"false\",\r\n  \"gameAcctType\": 0\r\n\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GameLogin",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GameLogin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16.Game_Launch XX",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "let vendor = pm.environment.get(\"vendor\"); ",
+                  "",
+                  "pm.test(`Successful POST request: ${vendor}`, function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Game URL Exist and on String Type\", function () {",
+                  "    pm.expect(jsonData.game_url !== null ).to.be.eql(true);",
+                  "    pm.expect(typeof jsonData.game_url).to.be.eql(\"string\");",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"merchant_code\": \"{{merchant}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"currency\": \"{{currency}}\",\r\n  \"game_code\": \"{{game_code}}\",\r\n  \"website_address\": \"string\",\r\n  \"ip_address\": \"{{ipAddress}}\",\r\n  \"acct_type\": 1,\r\n  \"platform\": \"string\",\r\n  \"game_type\": \"string\",\r\n  \"customerId\": {{customerId}},\r\n  \"token\": \"{{token}}\",\r\n  \"room_code\": \"string\",\r\n  \"language\": \"XX\",\r\n  \"is_b2b\": \"false\",\r\n  \"gameAcctType\": 0\r\n\r\n}"
+            },
+            "url": {
+              "raw": "{{tcg-vis}}7001/tcg-vendor-int/integration/{{vendor}}/GameLogin",
+              "host": [
+                "{{tcg-vis}}7001"
+              ],
+              "path": [
+                "tcg-vendor-int",
+                "integration",
+                "{{vendor}}",
+                "GameLogin"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// pm.environment.set(\"testAddAmount\", 300.55);",
+              "// pm.environment.set(\"testDeductAmount\", 150.5);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "requests": {},
+        "exec": [
+          "// === 參數來源：僅使用終端機 run-quick-vis 輸入的 env（QUICK_VIS.env.json / 暫存檔）===",
+          "// 請勿在此用 pm.environment.set 覆寫 vendor、game_code、merchant 等，否則會蓋掉終端機參數。",
+          "// 在 Postman 手動跑時：在 Environment 設定 tcg-vis、vendor、game_code… 與 env 檔一致即可。",
+          "//",
+          "// 以下為舊版預設值，已全部註解；需要預設範例時可複製到 Environment 或 QUICK_VIS.env.json。",
+          "// pm.environment.set(\"tcg-vis\", \"http://10.80.1.28:\");",
+          "// pm.environment.set(\"vendor\", \"UU\");",
+          "// pm.environment.set(\"merchant\", \"tcgdemov3\");",
+          "// pm.environment.set(\"username\", \"penny03\");",
+          "// pm.environment.set(\"password\", \"1234qwer\");",
+          "// pm.environment.set(\"currency\", \"CNY\");",
+          "// pm.environment.set(\"game_code\", \"100\");",
+          "// pm.environment.set(\"token\", \"\");",
+          "// pm.environment.set(\"customerId\", \"2771552\");",
+          "// pm.environment.set(\"ipAddress\", \"127.0.0.1\");",
+          "// pm.environment.set(\"basicMode\", \"OFF\");",
+          "// pm.environment.set(\"gameLogOutSupported\", \"OFF\");",
+          "// pm.environment.set(\"testAddAmount\", 1500.55);",
+          "// pm.environment.set(\"testDeductAmount\", 50.55);",
+          "// pm.environment.set(\"language\", \"CN\");",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

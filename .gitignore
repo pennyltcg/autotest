@@ -1,0 +1,8 @@
+.DS_Store
+
+# 本機環境參數（常含帳密）；請保留本機檔案，版控用 QUICK_VIS.env.json.example
+config/env-templates/QUICK_VIS.env.json
+
+# Newman／執行產物
+reports/*.html
+reports/*.png

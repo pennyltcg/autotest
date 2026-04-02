@@ -1,0 +1,22 @@
+{
+  "server": { "host": "127.0.0.1", "port": 3847, "requireToken": false },
+  "runnerDir": "/ABS/PATH/TO/quick-vis-runner",
+  "runners": [
+    {
+      "id": "quick_vis",
+      "label": "QUICK_VIS V2 (Newman + snapshots)",
+      "type": "quick_vis_newman",
+      "collection": "../QUICK_VIS_API_CHECKING(VENDOR)_V2.postman_collection.json",
+      "envTemplate": "../config/env-templates/QUICK_VIS.env.json",
+      "reportDir": "../reports"
+    },
+    {
+      "id": "stub",
+      "label": "Stub runner",
+      "type": "command",
+      "command": ["node", "-e", "console.log('stub'); process.exit(0);"],
+      "envTemplate": "../config/env-templates/QUICK_VIS.env.json",
+      "reportDir": "../reports"
+    }
+  ]
+}

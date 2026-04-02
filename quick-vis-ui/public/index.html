@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QUICK_VIS UI</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>QUICK_VIS 測試控制台</h1>
+      <label class="token-row"
+        >Bearer token（非本機綁定或 requireToken 時必填）
+        <input type="password" id="token" placeholder="存於瀏覽器 localStorage" autocomplete="off"
+      /></label>
+    </header>
+
+    <section class="panel">
+      <label>執行器 <select id="runner"></select></label>
+      <button type="button" id="loadTpl">載入範本</button>
+      <button type="button" id="saveTpl">儲存範本</button>
+      <button type="button" id="runBtn" class="primary">執行</button>
+    </section>
+
+    <section class="panel">
+      <h2>環境參數</h2>
+      <div id="formRoot"></div>
+    </section>
+
+    <section class="panel">
+      <h2>將送出摘要（敏感欄位已遮罩）</h2>
+      <pre id="summary"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>執行狀態</h2>
+      <p id="runStatus"></p>
+      <pre id="logBox"></pre>
+      <div class="artifacts">
+        <a href="#" id="linkReport" target="_blank" rel="noopener">開啟 HTML 報告</a>
+        <div class="shots">
+          <figure><figcaption>1.Game_Launch</figcaption><img id="img1" alt="" /></figure>
+          <figure><figcaption>15.Game_Launch string</figcaption><img id="img15" alt="" /></figure>
+          <figure><figcaption>16.Game_Launch XX</figcaption><img id="img16" alt="" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
