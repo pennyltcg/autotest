@@ -1,0 +1,12 @@
+{
+  "name": "quick-vis-runner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Newman + htmlextra + Puppeteer for QUICK_VIS",
+  "dependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1",
+    "postman-collection": "^4.4.0",
+    "puppeteer": "^24.0.0"
+  }
+}
